@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    {% extends "base.html" %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Admin Paneli Kullanıcı Yönetimi</h1>
+    </div>
+
+    <h2 class="mt-4">Onay Bekleyen Kullanıcılar</h2>
+    {% if unapproved_users %}
+        <table class="table table-striped">
+            <!-- ... (Tablo içeriği) ... -->
+            <tbody>
+                {% for user in unapproved_users %}
+                <tr>
+                    <td>{{ user.id }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>
+                        <!-- Onaylama Formu -->
+                        <form method="POST" action="{{ url_for('approve_user', user_id=user.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-success">Onayla</button>
+                        </form>
+                        <!-- Silme Formu -->
+                        <form method="POST" action="{{ url_for('delete_user', user_id=user.id) }}" style="display:inline;">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-info">Şu anda onay bekleyen yeni kullanıcı bulunmamaktadır.</div>
+    {% endif %}
+
+    <h2 class="mt-5">Diğer Admin İşlemleri</h2>
+    <div class="list-group">
+        <a href="{{ url_for('run_distribution') }}" class="list-group-item list-group-item-action list-group-item-warning">
+            Ders Dağıtımını Çalıştır (Gelişmiş)
+        </a>
+        
+        <!-- DÜZELTME: 'a' etiketi 'form' etiketi ile değiştirildi -->
+        <form method="POST" action="{{ url_for('reset_schedule') }}" onsubmit="return confirm('Tüm ders programını sıfırlamak istediğinizden emin misiniz? Bu işlem geri alınamaz.');" style="margin: 0;">
+            <button type="submit" class="list-group-item list-group-item-action list-group-item-danger" style="width: 100%; text-align: left;">
+                Tüm Programı Sıfırla
+            </button>
+        </form>
+    </div>
+
+{% endblock %}
+</body>
+</html>

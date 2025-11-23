@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rapor sEÇİMİ</title>
+</head>
+<body>
+{% extends "base.html" %}
+
+{% block title %}Rapor Seçimi{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Program Raporları</h1>
+    <p class="lead">Lütfen görüntülemek istediğiniz program raporunun türünü seçin.</p>
+
+    <!-- GÜNCELLEME: row > div'leri col-md-4 olarak değiştirdim -->
+    <div class="row">
+        <!-- Sınıf Raporu -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h4>Sınıf Programı</h4>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p>Bir sınıf seçerek o sınıfın haftalık ders programını görüntüleyin.</p>
+                    <form action="" method="GET" id="classReportForm" class="mt-auto">
+                        <select class="form-select" name="class_id" required>
+                            <option value="">--- Sınıf Seçiniz ---</option>
+                            {% for c in classes %}
+                                <option value="{{ c.id }}">{{ c.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary mt-3 w-100">Sınıf Raporunu Göster</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Öğretmen Raporu -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h4>Öğretmen Programı</h4>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p>Bir öğretmen seçerek o öğretmenin haftalık programını görüntüleyin.</p>
+                    <form action="" method="GET" id="teacherReportForm" class="mt-auto">
+                        <select class="form-select" name="teacher_id" required>
+                            <option value="">--- Öğretmen Seçiniz ---</option>
+                            {% for t in teachers %}
+                                <option value="{{ t.id }}">{{ t.name }} ({{ t.branch_rel.name }})</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-secondary mt-3 w-100">Öğretmen Raporunu Göster</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <!-- YENİ: Tüm Okul Raporu -->
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm h-100">
+                <div class="card-header">
+                    <h4>Tüm Okul Raporu</h4>
+                </div>
+                <div class="card-body d-flex flex-column">
+                    <p>Tüm sınıfların ve öğretmenlerin programlarını tek bir sayfada görüntüleyin ve yazdırın.</p>
+                    <!-- Bu basit bir link, form değil -->
+                    <a href="{{ url_for('report_full_school') }}" class="btn btn-success mt-auto w-100">
+                        <i class="bi bi-printer-fill"></i> Tüm Programı Göster
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rapor formlarını doğru URL'ye yönlendirmek için script -->
+    {% block scripts %}
+    <script>
+        document.getElementById('classReportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var classId = e.target.class_id.value;
+            if (classId) {
+                window.location.href = '/report/class/' + classId;
+            }
+        });
+
+        document.getElementById('teacherReportForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            var teacherId = e.target.teacher_id.value;
+            if (teacherId) {
+                window.location.href = '/report/teacher/' + teacherId;
+            }
+        });
+    </script>
+    {% endblock %}
+{% endblock %}
+</body>
+</html>

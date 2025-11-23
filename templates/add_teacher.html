@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Öğretmen Ekle</title>
+</head>
+<body>
+    {% extends "base.html" %}
+
+{% block title %}Öğretmen Ekle{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">{% if teacher_to_edit %}Öğretmen Düzenle{% else %}Yeni Öğretmen Ekle{% endif %}</h1>
+
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">Öğretmen Bilgileri</h5>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }} 
+
+                        <div class="mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control", placeholder="Öğretmenin tam adını girin") }}
+                            {% for error in form.name.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.max_weekly_hours.label(class="form-label") }}
+                            {{ form.max_weekly_hours(class="form-control", placeholder="Maksimum haftalık ders saati") }}
+                            {% for error in form.max_weekly_hours.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Öğretmenin maksimum kaç saat ders verebileceği.</div>
+                        </div>
+                        
+                        <!-- KRİTİK EKLENTİ: Branş Seçimi Alanı -->
+                        <div class="mb-3">
+                            {{ form.branch.label(class="form-label") }}
+                            {{ form.branch(class="form-select") }}
+                            {% for error in form.branch.errors %}
+                                <div class="text-danger">{{ error }}</div>
+                            {% endfor %}
+                        </div>
+                        <!-- KRİTİK EKLENTİ SONU -->
+
+                        <div class="d-grid gap-2 mt-4">
+                            {{ form.submit(class="btn btn-success btn-lg") }}
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+</body>
+</html>
+

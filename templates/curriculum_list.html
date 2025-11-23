@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Müfredat</title>
+</head>
+<body>
+{% extends "base.html" %}
+
+{% block title %}Müfredat Yönetimi{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Müfredat Yönetimi</h1>
+        <a href="{{ url_for('add_curriculum') }}" class="btn btn-primary">Müfredata Yeni Ders Ekle</a>
+    </div>
+    <p class="lead">Hangi sınıfın, hangi dersi, haftada kaç saat alacağını buradan belirleyin. Ders dağıtım algoritması bu tabloyu kullanacaktır.</p>
+
+    {% if entries %}
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Sınıf</th>
+                    <th>Ders</th>
+                    <th>Branş</th>
+                    <th>Haftalık Saat</th>
+                    <th>Çift Öğretmen?</th> <!-- YENİ SÜTUN -->
+                    <th>İşlemler</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for entry in entries %}
+                <tr>
+                    <td>{{ entry.class_rel.name }}</td>
+                    <td>{{ entry.course_rel.name }}</td>
+                    <!-- İlişkili dersin branşının adını gösteriyoruz -->
+                    <td><span class="badge bg-secondary">{{ entry.course_rel.branch_rel.name }}</span></td>
+                    <td>{{ entry.hours_per_week }} Saat</td>
+                    <!-- YENİ VERİ -->
+                    <td>
+                        {% if entry.requires_two_teachers %}
+                            <span class="badge bg-success">Evet</span>
+                        {% else %}
+                            <span class="badge bg-light text-dark">Hayır</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('edit_curriculum', entry_id=entry.id) }}" class="btn btn-sm btn-info text-white">Düzenle</a>
+                        <form method="POST" action="{{ url_for('delete_curriculum', entry_id=entry.id) }}" style="display:inline;" onsubmit="return confirm('Bu müfredat kaydını silmek istediğinizden emin misiniz?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Sil</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-warning">Sistemde kayıtlı müfredat bulunmamaktadır. Lütfen "Yeni Ders Ekle" butonu ile başlayın.</div>
+    {% endif %}
+
+{% endblock %}
+</body>
+</html>

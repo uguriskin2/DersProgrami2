@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tüm OKul Rapor</title>
+</head>
+<body>
+ {% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <h1>{{ title }}</h1>
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer-fill"></i> Tüm Raporu Yazdır / PDF Olarak Kaydet
+        </button>
+    </div>
+
+    <!-- ===== BÖLÜM 1: TÜM SINIF PROGRAMLARI ===== -->
+    <h2 class="mt-5">Tüm Sınıf Programları</h2>
+    <hr>
+    
+    <div class="row">
+    {% for data in class_timetables %}
+        {% set class_obj = data.class_obj %}
+        {% set schedule_table = data.table %}
+        
+        <div class="col-lg-6 mb-4" style="page-break-inside: avoid;">
+            <h4 class="mt-4">{{ class_obj.name }} Sınıfı</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center table-sm" style="font-size: 0.8rem;">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 10%;">Saat</th>
+                            {% for day in days %}
+                                <th style="width: 18%;">{{ day[:3] }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in timeslots %}
+                        <tr>
+                            <!-- GÜNCELLENDİ: 'slot.name' kaldırıldı -->
+                            <th class="align-middle">
+                                <span class="fw-normal" style="font-size: 0.9em;">{{slot.start_time}}</span>
+                                <br>
+                                <span class="fw-normal" style="font-size: 0.9em;">{{slot.end_time}}</span>
+                            </th>
+                            {% for day in days %}
+                                {% set schedule_entry = schedule_table[day][slot.id] %}
+                                <td {% if schedule_entry and schedule_entry.is_double_hour %}class="table-warning"{% endif %} class="align-middle">
+                                    {% if schedule_entry %}
+                                        <strong title="{{ schedule_entry.course_rel.name }}">{{ schedule_entry.course_rel.name[:10] }}</strong>
+                                        <br>
+                                        <small class="text-muted" title="{{ schedule_entry.teacher_rel.name }}">{{ schedule_entry.teacher_rel.name[:12] }}</small>
+                                        {% if schedule_entry.teacher2_rel %}
+                                            <br><small class="text-muted" title="{{ schedule_entry.teacher2_rel.name }}">& {{ schedule_entry.teacher2_rel.name[:12] }}</small>
+                                        {% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+    </div> 
+
+    <!-- ===== BÖLÜM 2: TÜM ÖĞRETMEN PROGRAMLARI ===== -->
+    <h2 class="mt-5 pt-5" style="page-break-before: always;">Tüm Öğretmen Programları</h2>
+    <hr>
+
+    <div class="row">
+    {% for data in teacher_timetables %}
+        {% set teacher_obj = data.teacher_obj %}
+        {% set schedule_table = data.table %}
+        
+        <div class="col-lg-6 mb-4" style="page-break-inside: avoid;">
+            <h4 class="mt-4">{{ teacher_obj.name }} ({{ teacher_obj.branch_rel.name }})</h4>
+            <div class="table-responsive">
+                <table class="table table-bordered table-striped text-center table-sm" style="font-size: 0.8rem;">
+                    <thead class="table-dark">
+                        <tr>
+                            <th style="width: 10%;">Saat</th>
+                            {% for day in days %}
+                                <th style="width: 18%;">{{ day[:3] }}</th>
+                            {% endfor %}
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for slot in timeslots %}
+                        <tr>
+                            <!-- GÜNCELLENDİ: 'slot.name' kaldırıldı -->
+                            <th class="align-middle">
+                                <span class="fw-normal" style="font-size: 0.9em;">{{slot.start_time}}</span>
+                                <br>
+                                <span class="fw-normal" style="font-size: 0.9em;">{{slot.end_time}}</span>
+                            </th>
+                            {% for day in days %}
+                                {% set schedule_entry = schedule_table[day][slot.id] %}
+                                <td {% if schedule_entry and schedule_entry.is_double_hour %}class="table-warning"{% endif %} class="align-middle">
+                                    {% if schedule_entry %}
+                                        <strong title="{{ schedule_entry.course_rel.name }}">{{ schedule_entry.course_rel.name[:10] }}</strong>
+                                        <br>
+                                        <small class="text-muted">{{ schedule_entry.class_rel.name }}</small>
+                                        <!-- Çift öğretmen gösterimi -->
+                                        {% if schedule_entry.teacher2_rel and schedule_entry.teacher_id != teacher_obj.id %}
+                                            <br><small class="text-muted">(+ {{ schedule_entry.teacher_rel.name[:10] }})</small>
+                                        {% elif schedule_entry.teacher2_rel and schedule_entry.teacher_id == teacher_obj.id %}
+                                             <br><small class="text-muted">(+ {{ schedule_entry.teacher2_rel.name[:10] }})</small>
+                                        {% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    {% endfor %}
+    </div> 
+
+    <a href="{{ url_for('report_selection') }}" class="btn btn-secondary mt-3 mb-5 no-print">
+        <i class="bi bi-arrow-left"></i> Rapor Seçimine Geri Dön
+    </a>
+    
+{% endblock %}
+</body>
+</html>

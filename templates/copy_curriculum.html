@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Müfreadat Kopyala</title>
+</head>
+<body>
+   {% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <h1 class="mb-4">{{ title }}</h1>
+            <p class="lead">Bir sınıfın müfredatını (ders-saat eşleşmelerini) seçtiğiniz diğer sınıflara kopyalayın.</p>
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <form method="POST" action="">
+                        {{ form.hidden_tag() }}
+                        
+                        <!-- Kaynak Sınıf -->
+                        <div class="mb-3">
+                            {{ form.source_class_id.label(class="form-label fw-bold") }}
+                            {{ form.source_class_id(class="form-select form-select-lg") }}
+                            {% for error in form.source_class_id.errors %}
+                                <div class="text-danger mt-1">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Müfredatı kopyalanacak kaynak sınıf.</div>
+                        </div>
+
+                        <!-- Hedef Sınıflar -->
+                        <div class="mb-3">
+                            {{ form.target_class_ids.label(class="form-label fw-bold") }}
+                            <!-- 'size=10' çoklu seçimi bir kutu gibi gösterir -->
+                            {{ form.target_class_ids(class="form-select", size=10) }}
+                            {% for error in form.target_class_ids.errors %}
+                                <div class="text-danger mt-1">{{ error }}</div>
+                            {% endfor %}
+                            <div class="form-text">Müfredatın kopyalanacağı hedef sınıflar (Birden fazla seçmek için Ctrl/Cmd tuşuna basın).</div>
+                        </div>
+                        
+                        <div class="d-grid gap-2 mt-4">
+                            {{ form.submit(class="btn btn-success btn-lg") }}
+                            <a href="{{ url_for('curriculum_list') }}" class="btn btn-secondary">İptal</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+</body>
+</html>

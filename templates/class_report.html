@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Raporlar</title>
+</head>
+<body>
+    
+{% extends "base.html" %}
+
+{% block title %}Sınıf Ders Programı Raporu{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Sınıf: {{ class_name }} Ders Programı</h1>
+
+    {% if schedules|length > 0 %}
+        <p class="lead">Bu programda {{ class_name }} sınıfının tüm haftalık dersleri gösterilmektedir.</p>
+        
+        <table class="table table-bordered table-striped table-hover">
+            <thead class="table-primary">
+                <tr>
+                    <th>Ders Saati</th>
+                    <th>Pazartesi</th>
+                    <th>Salı</th>
+                    <th>Çarşamba</th>
+                    <th>Perşembe</th>
+                    <th>Cuma</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for hour in range(1, 9) %}
+                <tr>
+                    <th>{{ hour }}. Saat</th>
+                    {% for day in ['Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma'] %}
+                        <td>
+                            {% set slot = schedule_table[day][hour] %}
+                            {% if slot %}
+                                <strong>{{ slot.course_rel.name }}</strong><br>
+                                <small class="text-muted">{{ slot.teacher_rel.name }}</small>
+                                {% if slot.is_double_hour %}
+                                    <span class="badge bg-warning">İkili</span>
+                                {% endif %}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                    {% endfor %}
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <div class="alert alert-warning">Bu sınıf için henüz bir program dağıtımı yapılmamıştır.</div>
+    {% endif %}
+
+{% endblock %}
+
+</body>
+</html>
+

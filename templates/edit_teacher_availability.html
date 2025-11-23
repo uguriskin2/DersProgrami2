@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>öĞRETMEN UYGUN </title>
+</head>
+<body>
+   {% extends "base.html" %}
+
+{% block title %}Müsaitlik Ayarla: {{ teacher.name }}{% endblock %}
+
+{% block content %}
+    <h1 class="mb-4">Müsaitlik Ayarla: {{ teacher.name }}</h1>
+    <p class="lead">Öğretmenin ders **vermesini istemediğiniz** (yasaklı) gün ve saatleri işaretleyin.</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('edit_teacher_availability', teacher_id=teacher.id) }}">
+                <div class="table-responsive">
+                    <table class="table table-bordered text-center">
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Saatler</th>
+                                {% for day in days %}
+                                    <th>{{ day }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- GÜNCELLENDİ: 'hours' (1-8) yerine 'timeslots' (TimeSlot nesneleri) -->
+                            {% for slot in timeslots %}
+                            <tr>
+                                <th>{{ slot.name }}<br><small class="text-muted">{{slot.start_time}}-{{slot.end_time}}</small></th>
+                                {% for day in days %}
+                                    <!-- 'day-hour' yerine 'day-timeslot_id' -->
+                                    {% set slot_name = day + '-' + slot.id|string %}
+                                    
+                                    <!-- Sadece ders atanabilir saatler (is_lesson_slot) seçilebilir olmalı -->
+                                    {% if slot.is_lesson_slot %}
+                                    <td>
+                                        <div class="form-check d-flex justify-content-center">
+                                            <input class="form-check-input" 
+                                                   type="checkbox" 
+                                                   name="blocked_slots" 
+                                                   value="{{ slot_name }}"
+                                                   id="{{ slot_name }}"
+                                                   {% if slot_name in blocked_set %}checked{% endif %}>
+                                            <label class="form-check-label ms-2" for="{{ slot_name }}">
+                                                Blokla
+                                            </label>
+                                        </div>
+                                    </td>
+                                    {% else %}
+                                    <!-- Bu bir ders saati değil (Örn: Öğle Arası), seçilemez -->
+                                    <td class="table-secondary">
+                                        (Ara)
+                                    </td>
+                                    {% endif %}
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-3">
+                    <a href="{{ url_for('teacher_list') }}" class="btn btn-secondary">İptal</a>
+                    <button type="submit" class="btn btn-success">Yasaklı Saatleri Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+{% endblock %}
+</body>
+</html>

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Ders Programı Raporu</title>
+</head>
+<body>
+{% extends "base.html" %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <h1>{{ title }}</h1>
+        <button onclick="window.print()" class="btn btn-primary">
+            <i class="bi bi-printer-fill"></i> Yazdır / PDF Olarak Kaydet
+        </button>
+    </div>
+
+    {% if schedule_table %}
+        <div class="table-responsive">
+            <table class="table table-bordered table-striped text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th style="width: 10%;">Saatler</th>
+                        {% for day in days %}
+                            <th style="width: 18%;">{{ day }}</th>
+                        {% endfor %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for slot in timeslots %}
+                    <tr>
+                        <!-- GÜNCELLENDİ: 'slot.name' kaldırıldı, sadece saatler gösteriliyor -->
+                        <th class="align-middle">
+                            <span class="fw-normal" style="font-size: 0.9em;">{{slot.start_time}}</span>
+                            <br>
+                            <span class="fw-normal" style="font-size: 0.9em;">{{slot.end_time}}</span>
+                        </th>
+                        
+                        {% for day in days %}
+                            {% set schedule_entry = schedule_table[day][slot.id] %}
+                            <td {% if schedule_entry and schedule_entry.is_double_hour %}class="table-warning"{% endif %} class="align-middle">
+                                {% if schedule_entry %}
+                                    <strong>{{ schedule_entry.course_rel.name }}</strong>
+                                    <br>
+                                    
+                                    {% if report_type == 'class' %}
+                                        <small class="text-muted">{{ schedule_entry.teacher_rel.name }}</small>
+                                        {% if schedule_entry.teacher2_rel %}
+                                            <br><small class="text-muted">& {{ schedule_entry.teacher2_rel.name }}</small>
+                                        {% endif %}
+                                        
+                                    {% elif report_type == 'teacher' %}
+                                        <small class="text-muted">{{ schedule_entry.class_rel.name }}</small>
+                                        {% if schedule_entry.teacher2_rel and schedule_entry.teacher_id != current_teacher_id %}
+                                            <br><small class="text-muted">(+ {{ schedule_entry.teacher_rel.name }})</small>
+                                        {% elif schedule_entry.teacher2_rel and schedule_entry.teacher_id == current_teacher_id %}
+                                             <br><small class="text-muted">(+ {{ schedule_entry.teacher2_rel.name }})</small>
+                                        {% endif %}
+                                    {% endif %}
+                                {% else %}
+                                    ---
+                                {% endif %}
+                            </td>
+                        {% endfor %}
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="alert alert-warning no-print">Bu program için henüz bir ders dağıtımı yapılmamıştır veya sonuç bulunamamıştır.</div>
+    {% endif %}
+
+    <a href="{{ url_for('report_selection') }}" class="btn btn-secondary mt-3 no-print">Rapor Seçimine Geri Dön</a>
+{% endblock %}
+</body>
+</html>
