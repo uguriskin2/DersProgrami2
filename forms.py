@@ -1,4 +1,5 @@
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileAllowed, FileRequired
 from wtforms import StringField, PasswordField, SubmitField, IntegerField, SelectField, SelectMultipleField, BooleanField
 from wtforms.validators import DataRequired, Length, EqualTo, NumberRange, ValidationError, Regexp
 
@@ -56,3 +57,10 @@ class TimeSlotForm(FlaskForm):
     end_time = StringField('Bitiş Saati', validators=[DataRequired(), Regexp(r'^\d{2}:\d{2}$', message='Format 09:40 şeklinde olmalı')])
     is_lesson_slot = BooleanField('Ders Atanabilir Saat (Ara değilse işaretleyin)', default=True)
     submit = SubmitField('Ders Saatini Kaydet')
+
+class BackupUploadForm(FlaskForm):
+    file = FileField('Yedek JSON Dosyası', validators=[
+        FileRequired(),
+        FileAllowed(['json'], 'Sadece JSON dosyaları yüklenebilir.')
+    ])
+    submit = SubmitField('Yedeği Yükle')
